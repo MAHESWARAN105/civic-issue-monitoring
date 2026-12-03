@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Civic | Issue Dashboard</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f7fb; color: #18243a; font-family: Arial, sans-serif; }
+    .layout { min-height: 100vh; display: flex; }
+    .sidebar { width: 235px; flex-shrink: 0; background: #fff; border-right: 1px solid #e8edf4; padding: 30px 20px; display: flex; flex-direction: column; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 5px; }
+    .brand-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: #285ce6; }
+    .brand strong { display: block; font-size: 17px; letter-spacing: -.5px; }
+    .brand small { color: #8a97a9; font-size: 11px; }
+    .nav-label { margin: 48px 12px 15px; color: #a3aebd; font-size: 10px; font-weight: bold; letter-spacing: 1.2px; }
+    .nav-item { display: flex; gap: 12px; align-items: center; padding: 13px 12px; border-radius: 9px; font-size: 13px; font-weight: bold; color: #2458d8; background: #edf3ff; }
+    .sidebar-note { margin-top: auto; padding: 17px; border: 1px solid #e7edf7; border-radius: 12px; background: #f9fbff; }
+    .sidebar-note strong { font-size: 12px; }
+    .sidebar-note p { margin: 8px 0 0; color: #8190a4; font-size: 12px; line-height: 1.6; }
+    main { width: 100%; min-width: 0; padding: 34px 48px 45px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding-bottom: 28px; border-bottom: 1px solid #e5eaf2; }
+    .eyebrow { margin: 0 0 7px; font-size: 11px; text-transform: uppercase; letter-spacing: 1.3px; font-weight: bold; color: #8795a9; }
+    h1 { margin: 0; font-size: 25px; letter-spacing: -.6px; }
+    .profile { display: flex; align-items: center; gap: 10px; }
+    .avatar { display: grid; place-items: center; width: 37px; height: 37px; background: #e7efff; color: #315fc8; border-radius: 50%; font-size: 12px; font-weight: bold; }
+    .profile strong, .profile small { display: block; }
+    .profile strong { font-size: 12px; }
+    .profile small { margin-top: 4px; color: #96a2b2; font-size: 11px; }
+    .content { max-width: 1280px; margin: auto; }
+    .welcome { margin: 32px 0 24px; }
+    .welcome h2 { margin: 0 0 8px; font-size: 21px; letter-spacing: -.4px; }
+    .welcome p { margin: 0; color: #7f8ca0; font-size: 13px; line-height: 1.6; }
+    .sample-label { display: inline-block; margin-top: 15px; padding: 6px 9px; border-radius: 6px; background: #e9efff; color: #4164af; font-size: 10px; font-weight: bold; letter-spacing: .3px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .stat { min-height: 137px; padding: 20px; border: 1px solid #e8edf4; border-radius: 12px; background: #fff; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .stat-name { color: #77859a; font-size: 12px; font-weight: bold; }
+    .stat-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; font-size: 16px; font-weight: bold; }
+    .blue { background: #edf3ff; color: #4774de; }
+    .amber { background: #fff6e6; color: #dc9a25; }
+    .purple { background: #f0edff; color: #8870d7; }
+    .green { background: #eaf8f0; color: #43a775; }
+    .stat-number { margin: 12px 0 4px; font-size: 25px; font-weight: bold; }
+    .stat-note { color: #a2adbb; font-size: 11px; }
+    .panel { margin-top: 24px; background: #fff; border: 1px solid #e8edf4; border-radius: 12px; overflow: hidden; }
+    .panel-header { padding: 23px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .panel-header h3 { margin: 0 0 6px; font-size: 16px; }
+    .panel-header p { margin: 0; color: #96a2b2; font-size: 12px; }
+    select { padding: 9px 31px 9px 12px; border: 1px solid #e3e9f1; border-radius: 7px; background: #fff; color: #526176; font: inherit; font-size: 12px; cursor: pointer; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { padding: 13px 24px; background: #f9fafc; color: #9aa7b7; font-size: 10px; letter-spacing: .7px; text-transform: uppercase; }
+    td { padding: 17px 24px; border-top: 1px solid #f0f3f7; color: #65748a; font-size: 12px; }
+    .issue-title { color: #27364d; font-weight: bold; }
+    .issue-id { display: block; margin-top: 5px; color: #a2adba; font-size: 11px; font-weight: normal; }
+    .status { display: inline-block; padding: 6px 9px; border-radius: 20px; font-size: 10px; font-weight: bold; }
+    .pending { background: #fff6e6; color: #b37d1d; }
+    .in-progress { background: #eeedff; color: #7961c7; }
+    .resolved { background: #e9f8ef; color: #38956b; }
+    .empty { padding: 25px; text-align: center; color: #8a98a9; font-size: 13px; }
+    .footer { display: flex; justify-content: space-between; gap: 15px; margin-top: 20px; color: #9ba7b6; font-size: 11px; }
+    @media (max-width: 900px) {
+      .sidebar { width: 190px; }
+      main { padding: 30px 24px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .layout { display: block; }
+      .sidebar { width: 100%; padding: 16px 20px; border-right: 0; border-bottom: 1px solid #e8edf4; }
+      .nav-label, .nav-item, .sidebar-note { display: none; }
+      main { padding: 25px 16px; }
+      .profile strong, .profile small { display: none; }
+      h1 { font-size: 21px; }
+      .welcome { margin-top: 25px; }
+      .stats { gap: 10px; }
+      .stat { min-height: 120px; padding: 15px; }
+      .panel-header { padding: 20px 16px; }
+      th, td { padding-left: 16px; padding-right: 16px; }
+      .footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6M10 10h4"/></svg>
+        </div>
+        <div><strong>Smart Civic</strong><small>Issue monitoring</small></div>
+      </div>
+      <p class="nav-label">WORKSPACE</p>
+      <div class="nav-item"><span aria-hidden="true">▦</span> Dashboard</div>
+      <div class="sidebar-note"><strong>College project prototype</strong><p>A simple first step towards better civic issue monitoring.</p></div>
+    </aside>
+    <main>
+      <div class="content">
+        <header class="topbar">
+          <div><p class="eyebrow">Civic issue monitoring</p><h1>Dashboard</h1></div>
+          <div class="profile"><div class="avatar">SC</div><div><strong>Project preview</strong><small>Demo mode</small></div></div>
+        </header>
+        <section class="welcome">
+          <h2>Keeping our community moving.</h2>
+          <p>Track local issues and see which departments are responsible, all in one place.</p>
+          <span class="sample-label">STEP 1 · SAMPLE DATA</span>
+        </section>
+        <section class="stats" aria-label="Issue summary">
+          <article class="stat"><div class="stat-top"><span class="stat-name">Total issues</span><span class="stat-icon blue">▦</span></div><div class="stat-number" id="total-count">0</div><div class="stat-note">All reported issues</div></article>
+          <article class="stat"><div class="stat-top"><span class="stat-name">Pending</span><span class="stat-icon amber">◷</span></div><div class="stat-number" id="pending-count">0</div><div class="stat-note">Waiting for action</div></article>
+          <article class="stat"><div class="stat-top"><span class="stat-name">In progress</span><span class="stat-icon purple">↗</span></div><div class="stat-number" id="progress-count">0</div><div class="stat-note">Being addressed</div></article>
+          <article class="stat"><div class="stat-top"><span class="stat-name">Resolved</span><span class="stat-icon green">✓</span></div><div class="stat-number" id="resolved-count">0</div><div class="stat-note">Successfully completed</div></article>
+        </section>
+        <section class="panel" aria-labelledby="issues-title">
+          <div class="panel-header">
+            <div><h3 id="issues-title">Issue overview</h3><p>Sample issues across the community</p></div>
+            <label><span class="eyebrow" style="display: block; margin-bottom: 6px;">Filter by status</span><select id="status-filter"><option>All statuses</option><option>Pending</option><option>In Progress</option><option>Resolved</option></select></label>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Issue</th><th>Area</th><th>Department</th><th>Status</th></tr></thead>
+              <tbody id="issue-list"></tbody>
+            </table>
+            <div id="empty-message" class="empty" hidden>No issues match this status.</div>
+          </div>
+        </section>
+        <footer class="footer"><span>Smart Civic · Student project prototype</span><span>Sample information only · No login or saved data yet</span></footer>
+      </div>
+    </main>
+  </div>
+  <script>
+    const issues = [
+      { id: 'CIV-001', title: 'Streetlight not working', area: 'Gandhi Nagar', department: 'Electricity', status: 'Pending' },
+      { id: 'CIV-002', title: 'Garbage accumulation', area: 'Market Road', department: 'Sanitation', status: 'In Progress' },
+      { id: 'CIV-003', title: 'Damaged road surface', area: 'Anna Nagar', department: 'PWD', status: 'Pending' },
+      { id: 'CIV-004', title: 'Blocked drainage', area: 'Lake View', department: 'Water', status: 'Resolved' }
+    ];
+
+    const issueList = document.getElementById('issue-list');
+    const statusFilter = document.getElementById('status-filter');
+    const emptyMessage = document.getElementById('empty-message');
+
+    function showIssues() {
+      const selectedStatus = statusFilter.value;
+      const visibleIssues = issues.filter(function (issue) {
+        return selectedStatus === 'All statuses' || issue.status === selectedStatus;
+      });
+
+      issueList.innerHTML = '';
+      visibleIssues.forEach(function (issue) {
+        const row = document.createElement('tr');
+        const statusClass = issue.status.toLowerCase().replace(' ', '-');
+        row.innerHTML = `<td class="issue-title">${issue.title}<span class="issue-id">${issue.id}</span></td><td>${issue.area}</td><td>${issue.department}</td><td><span class="status ${statusClass}">${issue.status}</span></td>`;
+        issueList.appendChild(row);
+      });
+      emptyMessage.hidden = visibleIssues.length > 0;
+    }
+
+    document.getElementById('total-count').textContent = issues.length;
+    document.getElementById('pending-count').textContent = issues.filter(function (issue) { return issue.status === 'Pending'; }).length;
+    document.getElementById('progress-count').textContent = issues.filter(function (issue) { return issue.status === 'In Progress'; }).length;
+    document.getElementById('resolved-count').textContent = issues.filter(function (issue) { return issue.status === 'Resolved'; }).length;
+    statusFilter.addEventListener('change', showIssues);
+    showIssues();
+  </script>
+</body>
+</html>
